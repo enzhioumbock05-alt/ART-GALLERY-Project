@@ -1,2 +1,10 @@
-<h1>Artwork Gallery</h1>
-<p>Welcome to the Art Gallery!</p>
+
+<h1>Gallery</h1>
+
+<div class="grid">
+  @for (artwork of sample; track artwork.id) {
+    <div class="artwork-item">
+      <h2>{{ artwork.title }}</h2>
+    </div>
+  }
+</div>
