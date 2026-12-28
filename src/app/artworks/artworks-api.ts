@@ -1,9 +1,11 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Service, inject, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { API_URL } from '../api';
 import { ArtworkItem, ArtworkSummary, ListResponse } from './artwork';
 
 const PAGE_SIZE = 12;
+const SEARCH_MAX_RESULTS = 1000; // the API refuses search pages beyond 1,000 results
 const LIST_FIELDS = 'id,title,artist_display,date_display,image_id,thumbnail';
 const NO_IMAGE = '/no-image.svg';
 const HEADERS = new HttpHeaders({
@@ -14,6 +16,7 @@ const HEADERS = new HttpHeaders({
 export class ArtworksApi {
   private readonly http = inject(HttpClient);
   private iiifUrl = '';
+  private listRequest?: Subscription;
 
   // Gallery state
   private readonly items = signal<ArtworkItem[]>([]);
@@ -23,20 +26,31 @@ export class ArtworksApi {
   readonly loading = signal(false);
   readonly error = signal('');
 
-  load(page: number): void {
-    const params = { page, limit: PAGE_SIZE, fields: LIST_FIELDS };
+  load(q: string, page: number, typeId?: number): void {
+    const text = q.trim();
+    const searching = text !== '' || typeId !== undefined;
+    const url = searching ? `${API_URL}/artworks/search` : `${API_URL}/artworks`;
+    const params: Record<string, string | number> = { page, limit: PAGE_SIZE, fields: LIST_FIELDS };
+    if (text !== '') {
+      params['q'] = `"${text}"`; // quotes: otherwise the API never returns zero results
+    }
+    if (typeId !== undefined) {
+      params['query[term][artwork_type_id]'] = typeId;
+    }
+
+    this.listRequest?.unsubscribe(); // an older, slower answer must not replace a newer one
     this.loading.set(true);
     this.error.set('');
-    this.http
-      .get<ListResponse<ArtworkSummary>>(`${API_URL}/artworks`, {
-        params,
-        headers: HEADERS,
-      })
+    this.listRequest = this.http
+      .get<ListResponse<ArtworkSummary>>(url, { params, headers: HEADERS })
       .subscribe({
         next: (response) => {
           this.iiifUrl = response.config.iiif_url;
           this.items.set(response.data.map((artwork) => this.toItem(artwork)));
-          this.pages.set(response.pagination.total_pages);
+          const limit = searching
+            ? Math.floor(SEARCH_MAX_RESULTS / PAGE_SIZE)
+            : response.pagination.total_pages;
+          this.pages.set(Math.min(response.pagination.total_pages, limit));
           this.loading.set(false);
         },
         error: (err: HttpErrorResponse) => {
