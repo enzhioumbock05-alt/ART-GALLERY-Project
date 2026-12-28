@@ -68,7 +68,7 @@ export class ArtworksApi {
         error: (err: HttpErrorResponse) => {
           this.items.set([]);
           this.pages.set(0);
-          this.error.set(`Error ${err.status}`); // clear messages come in commit 5
+          this.error.set(this.message(err));
           this.loading.set(false);
         },
       });
@@ -98,7 +98,7 @@ export class ArtworksApi {
           this.detailLoading.set(false);
         },
         error: (err: HttpErrorResponse) => {
-          this.detailError.set(`Error ${err.status}`);
+          this.detailError.set(this.message(err));
           this.detailLoading.set(false);
         },
       });
@@ -115,5 +115,13 @@ export class ArtworksApi {
       imageAlt: artwork.thumbnail?.alt_text || artwork.title,
       hasImage,
     };
+  }
+
+  private message(err: HttpErrorResponse): string {
+    if (err.status === 0) return 'No connection to the museum. Check your internet and try again.';
+    if (err.status === 404 || err.status === 400) return 'This artwork does not exist.';
+    if (err.status === 429) return 'Too many requests. Wait one minute, then try again.';
+    if (err.status === 403) return 'The museum refused this page. Go back to page 1.';
+    return 'The museum API is not answering. Try again later.';
   }
 }
