@@ -2,11 +2,15 @@ import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http
 import { Service, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { API_URL } from '../api';
-import { ArtworkItem, ArtworkSummary, ListResponse } from './artwork';
+import { Artwork, ArtworkItem, ArtworkSummary, DetailResponse, ListResponse } from './artwork';
 
 const PAGE_SIZE = 12;
 const SEARCH_MAX_RESULTS = 1000; // the API refuses search pages beyond 1,000 results
 const LIST_FIELDS = 'id,title,artist_display,date_display,image_id,thumbnail';
+const DETAIL_FIELDS = [
+  LIST_FIELDS,
+  'dimensions,medium_display,place_of_origin,credit_line,description',
+].join(',');
 const NO_IMAGE = '/no-image.svg';
 const HEADERS = new HttpHeaders({
   'AIC-User-Agent': 'art-gallery-student-project (group-email@example.com)',
@@ -17,6 +21,8 @@ export class ArtworksApi {
   private readonly http = inject(HttpClient);
   private iiifUrl = '';
   private listRequest?: Subscription;
+  private detailRequest?: Subscription;
+  private readonly cache = new Map<number, Artwork>();
 
   // Gallery state
   private readonly items = signal<ArtworkItem[]>([]);
@@ -25,6 +31,12 @@ export class ArtworksApi {
   readonly totalPages = this.pages.asReadonly();
   readonly loading = signal(false);
   readonly error = signal('');
+
+  // Detail state
+  private readonly current = signal<Artwork | null>(null);
+  readonly selected = this.current.asReadonly();
+  readonly detailLoading = signal(false);
+  readonly detailError = signal('');
 
   load(q: string, page: number, typeId?: number): void {
     const text = q.trim();
@@ -58,6 +70,36 @@ export class ArtworksApi {
           this.pages.set(0);
           this.error.set(`Error ${err.status}`); // clear messages come in commit 5
           this.loading.set(false);
+        },
+      });
+  }
+
+  loadDetail(id: number): void {
+    this.detailRequest?.unsubscribe();
+    this.detailError.set('');
+    const saved = this.cache.get(id);
+    if (saved) {
+      this.current.set(saved);
+      this.detailLoading.set(false);
+      return;
+    }
+    this.current.set(null);
+    this.detailLoading.set(true);
+    this.detailRequest = this.http
+      .get<DetailResponse<Artwork>>(`${API_URL}/artworks/${id}`, {
+        params: { fields: DETAIL_FIELDS },
+        headers: HEADERS,
+      })
+      .subscribe({
+        next: (response) => {
+          this.iiifUrl = response.config.iiif_url;
+          this.cache.set(id, response.data);
+          this.current.set(response.data);
+          this.detailLoading.set(false);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.detailError.set(`Error ${err.status}`);
+          this.detailLoading.set(false);
         },
       });
   }
