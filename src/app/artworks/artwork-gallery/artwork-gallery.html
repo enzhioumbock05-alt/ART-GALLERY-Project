@@ -7,12 +7,44 @@
     #searchInput
     type="text"
     placeholder="Search for artworks..."
+    [value]="currentQuery"
     (keyup.enter)="search(searchInput.value)"
   />
 
   <button (click)="search(searchInput.value)">
     Search
   </button>
+</div>
+
+<!-- Artwork type filter -->
+<div class="filters">
+
+  <label for="artworkType">Filter by artwork type:</label>
+
+  <select
+    id="artworkType"
+    [value]="selectedTypeId ?? ''"
+    (change)="filterByType($any($event.target).value)"
+  >
+    <option value="">All artwork types</option>
+
+    @for (type of api.artworkTypes(); track type.id) {
+      <option [value]="type.id">
+        {{ type.title }}
+      </option>
+    }
+  </select>
+
+  <!-- Image-only filter -->
+  <label>
+    <input
+      type="checkbox"
+      [checked]="imagesOnly()"
+      (change)="toggleImagesOnly($any($event.target).checked)"
+    />
+    Show artworks with images only
+  </label>
+
 </div>
 
 <!-- Loading message -->
@@ -28,26 +60,31 @@
 <!-- Artwork list -->
 <div class="grid">
 
-@for (artwork of api.artworks(); track artwork.id) {
-  <div class="artwork-item">
+  @for (artwork of visibleArtworks(); track artwork.id) {
+    <div class="artwork-item">
 
-    @if (artwork.hasImage) {
       <img
         [src]="artwork.imageUrl"
         [alt]="artwork.imageAlt"
+        [class.hidden-image]="!artwork.hasImage"
       />
-    } @else {
-      <div class="no-image">
-        No image available
-      </div>
-    }
 
-    <h2>{{ artwork.title }}</h2>
-    <p>{{ artwork.artist }}</p>
-    <p>{{ artwork.date }}</p>
+      @if (!artwork.hasImage) {
+        <div class="no-image">
+          No image available
+        </div>
+      }
 
-  </div>
-}
+      <h2>{{ artwork.title }}</h2>
+      <p>{{ artwork.artist }}</p>
+      <p>{{ artwork.date }}</p>
+
+    </div>
+  }
+
+  @if (!api.loading() && visibleArtworks().length === 0) {
+    <p>No artworks found.</p>
+  }
 
 </div>
 
