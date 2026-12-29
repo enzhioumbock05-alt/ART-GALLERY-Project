@@ -1,2 +1,59 @@
-<h1>Artwork Detail</h1>
-<p>This is the artwork detail page.</p>
+
+<a routerLink="/" class="back">&larr; Back to the gallery</a>
+
+@if (api.detailLoading()) {
+  <app-loading />
+} @else if (api.detailError()) {
+  <app-error-message
+    [message]="api.detailError()"
+    [canRetry]="false"
+  />
+} @else {
+  @if (api.selected(); as artwork) {
+    @let picture = item();
+
+    <article class="detail">
+      <img
+        [src]="picture?.imageUrl"
+        [alt]="picture?.imageAlt"
+      />
+
+      <div class="info">
+        <h1>{{ artwork.title }}</h1>
+
+        <p class="artist">{{ artwork.artist_display }}</p>
+
+        <dl>
+          <dt>Date</dt>
+          <dd>{{ artwork.date_display }}</dd>
+
+          <dt>Medium</dt>
+          <dd>{{ artwork.medium_display ?? 'Not recorded' }}</dd>
+
+          <dt>Dimensions</dt>
+          <dd>{{ artwork.dimensions ?? 'Not recorded' }}</dd>
+
+          @if (artwork.place_of_origin) {
+            <dt>Place of origin</dt>
+            <dd>{{ artwork.place_of_origin }}</dd>
+          }
+        </dl>
+
+        <button type="button" (click)="toggle()">
+          {{ saved() ? 'Remove from my collection' : 'Add to my collection' }}
+        </button>
+
+        @if (artwork.description) {
+          <div
+            class="description"
+            [innerHTML]="artwork.description"
+          ></div>
+        }
+
+        @if (artwork.credit_line) {
+          <p class="credit">{{ artwork.credit_line }}</p>
+        }
+      </div>
+    </article>
+  }
+}

@@ -1,0 +1,8 @@
+
+<div class="error">
+  <p>{{ message() ?? 'Something went wrong.' }}</p>
+
+  @if (canRetry()) {
+    <p>Please try again.</p>
+  }
+</div>
