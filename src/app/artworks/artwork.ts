@@ -14,6 +14,10 @@ export interface Pagination {
   prev_url?: string; // only in the plain list, not on page 1
   next_url?: string; // only in the plain list, not on the last page
 }
+export interface ArtworkType {
+  id: number;
+  title: string;
+}
 
 export interface Thumbnail {
   width: number;

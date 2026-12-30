@@ -1,0 +1,43 @@
+
+.back {
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.detail img {
+  width: 100%;
+  border-radius: 8px;
+  background: #eee;
+}
+
+.artist {
+  white-space: pre-line;
+  color: #555;
+}
+
+dt {
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+dd {
+  margin: 0;
+}
+
+.credit {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+@media (max-width: 700px) {
+  .detail {
+    grid-template-columns: 1fr;
+  }
+}

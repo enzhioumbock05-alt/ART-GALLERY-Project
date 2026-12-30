@@ -2,7 +2,14 @@ import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http
 import { Service, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { API_URL } from '../api';
-import { Artwork, ArtworkItem, ArtworkSummary, DetailResponse, ListResponse } from './artwork';
+import {
+  Artwork,
+  ArtworkItem,
+  ArtworkSummary,
+  ArtworkType,
+  DetailResponse,
+  ListResponse
+} from './artwork';
 
 const PAGE_SIZE = 12;
 const SEARCH_MAX_RESULTS = 1000; // the API refuses search pages beyond 1,000 results
@@ -32,11 +39,41 @@ export class ArtworksApi {
   readonly loading = signal(false);
   readonly error = signal('');
 
+  // Artwork types state
+  private readonly types = signal<ArtworkType[]>([]);
+  readonly artworkTypes = this.types.asReadonly();
+  readonly typesLoading = signal(false);
+  readonly typesError = signal('');
+
   // Detail state
   private readonly current = signal<Artwork | null>(null);
   readonly selected = this.current.asReadonly();
   readonly detailLoading = signal(false);
   readonly detailError = signal('');
+
+  loadArtworkTypes(): void {
+    this.typesLoading.set(true);
+    this.typesError.set('');
+
+    this.http
+      .get<ListResponse<ArtworkType>>(`${API_URL}/artwork-types`, {
+        params: {
+          limit: 100,
+          fields: 'id,title'
+        },
+        headers: HEADERS
+      })
+      .subscribe({
+        next: (response) => {
+          this.types.set(response.data);
+          this.typesLoading.set(false);
+        },
+        error: () => {
+          this.typesError.set('Unable to load artwork types. Please try again later.');
+          this.typesLoading.set(false);
+        }
+      });
+  }
 
   load(q: string, page: number, typeId?: number): void {
     const text = q.trim();

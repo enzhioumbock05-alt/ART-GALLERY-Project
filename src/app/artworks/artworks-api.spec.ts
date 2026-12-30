@@ -19,6 +19,36 @@ describe('ArtworksApi', () => {
   });
 
   afterEach(() => http.verify());
+  it('loads the available artwork types', () => {
+  service.loadArtworkTypes();
+
+  expect(service.typesLoading()).toBe(true);
+
+  const req = http.expectOne((r) => r.url === `${API_URL}/artwork-types`);
+
+  expect(req.request.params.get('limit')).toBe('100');
+  expect(req.request.params.get('fields')).toBe('id,title');
+  expect(req.request.headers.has('AIC-User-Agent')).toBe(true);
+
+  req.flush({
+    pagination: {
+      total: 2,
+      limit: 100,
+      offset: 0,
+      total_pages: 1,
+      current_page: 1
+    },
+    data: [
+      { id: 1, title: 'Painting' },
+      { id: 23, title: 'Vessel' }
+    ],
+    config: CONFIG
+  });
+
+  expect(service.typesLoading()).toBe(false);
+  expect(service.artworkTypes().length).toBe(2);
+  expect(service.artworkTypes()[0].title).toBe('Painting');
+});
 
   it('loads a page of the plain list and builds image URLs', () => {
     service.load('', 1);
