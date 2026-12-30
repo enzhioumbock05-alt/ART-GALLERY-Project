@@ -1,59 +1,54 @@
-# ArtGallery
+# Art Gallery
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+Browse the Art Institute of Chicago's collection, search by artist or keyword, filter by type,
+and keep your favourite artworks in My collection.
+End-of-semester project, TypeScript & Angular, 2026–2027.
 
-## Development server
+- **Live application:** _(to be added after Vercel deployment)_
+- **API used:** [Art Institute of Chicago API](https://api.artic.edu/docs/) (free, no key, 60 requests per minute)
 
-To start a local development server, run:
+## Features
+
+- Gallery of 12 artworks per page, with pagination
+- Search by artist or keyword, combined with a filter by artwork type
+- Search, filter and page kept in the URL: a shared link reopens the same results
+- Detail page: image, artist, date, medium, dimensions, description
+- My collection: add and remove artworks, saved in the browser (localStorage)
+- Loading, error and "no results" messages; 404 page; works on phones
+
+## Install and run
+
+Requires Node.js 24.15 or newer (or 22.22.3 or newer) and Angular CLI 22.3.
 
 ```bash
+git clone https://github.com/enzhioumbock05-alt/ART-GALLERY-Project.git
+cd ART-GALLERY-Project
+npm install
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Then open http://localhost:4200. Run the unit tests with `ng test --watch=false`.
 
-## Code scaffolding
+## Project structure
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```text
+src/app/
+├── api.ts          API address
+├── artworks/       interfaces, service, gallery page, detail page
+├── collection/     My collection: service and page
+└── shared/         card, navbar, footer, loading, error message, 404 page
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Team and tasks
 
-```bash
-ng generate --help
-```
+| Member | Role | Tasks |
+| --- | --- | --- |
+| TAKOU Charles | Data, services | Project, interfaces, artworks service, My collection, unit tests |
+| durelmba46-oss | Navigation, pages | Routes, gallery, search, filters, pagination, detail, 404 page |
+| MBOCK ENZO | Interface, deployment | Repository, shared components, layout, Vercel, README, reviews |
 
-## Building
+## Deployment
 
-To build the project run:
+Planned deployment on Vercel from the `main` branch. `vercel.json` sends every URL to `index.html`, so a detail page such as `/artworks/27992` also opens directly and after F5.
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Build command `ng build`, output folder `dist/art-gallery/browser`.
