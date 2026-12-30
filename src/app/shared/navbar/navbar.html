@@ -1,0 +1,7 @@
+<header class="navbar">
+  <a routerLink="/" class="brand">Art Gallery</a>
+  <nav>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="exactPath">Gallery</a>
+    <a routerLink="/collection" routerLinkActive="active">My collection ({{ count() }})</a>
+  </nav>
+</header>
