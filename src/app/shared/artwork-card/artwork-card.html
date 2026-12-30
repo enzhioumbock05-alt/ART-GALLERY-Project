@@ -1,0 +1,16 @@
+<article class="card">
+  <a [routerLink]="['/artworks', artwork().id]">
+    <img
+      [src]="imageFailed() ? '/no-image.svg' : artwork().imageUrl"
+      [alt]="artwork().imageAlt"
+      loading="lazy"
+      (error)="imageFailed.set(true)"
+    />
+    <h2>{{ artwork().title }}</h2>
+  </a>
+  <p class="artist">{{ artwork().artist }}</p>
+  <p class="date">{{ artwork().date }}</p>
+  <button type="button" (click)="toggle.emit()">
+    {{ saved() ? 'Remove from collection' : 'Add to collection' }}
+  </button>
+</article>
