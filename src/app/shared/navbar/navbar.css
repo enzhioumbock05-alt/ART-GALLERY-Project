@@ -1,0 +1,39 @@
+.navbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 24px;
+  background: #1f1f1f;
+}
+
+.navbar nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.navbar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.navbar .brand {
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+.navbar .active {
+  border-bottom: 2px solid #fff;
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    padding: 12px;
+  }
+}

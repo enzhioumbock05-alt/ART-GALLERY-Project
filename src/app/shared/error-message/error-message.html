@@ -1,8 +1,6 @@
-
-<div class="error">
-  <p>{{ message() ?? 'Something went wrong.' }}</p>
-
+<div class="error" role="alert">
+  <p>{{ message() }}</p>
   @if (canRetry()) {
-    <p>Please try again.</p>
+    <button type="button" (click)="retry.emit()">Try again</button>
   }
 </div>
