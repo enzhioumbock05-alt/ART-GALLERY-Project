@@ -1,0 +1,77 @@
+
+<h1>Gallery</h1>
+
+<!-- Search -->
+<div class="search-container">
+  <input
+    #searchInput
+    type="text"
+    placeholder="Search for artworks..."
+    (keyup.enter)="search(searchInput.value)"
+  />
+
+  <button (click)="search(searchInput.value)">
+    Search
+  </button>
+</div>
+
+<!-- Loading message -->
+@if (api.loading()) {
+  <p>Loading artworks...</p>
+}
+
+<!-- Error message -->
+@if (api.error()) {
+  <p class="error">{{ api.error() }}</p>
+}
+
+<!-- Artwork list -->
+<div class="grid">
+
+@for (artwork of api.artworks(); track artwork.id) {
+  <div class="artwork-item">
+
+    @if (artwork.hasImage) {
+      <img
+        [src]="artwork.imageUrl"
+        [alt]="artwork.imageAlt"
+      />
+    } @else {
+      <div class="no-image">
+        No image available
+      </div>
+    }
+
+    <h2>{{ artwork.title }}</h2>
+    <p>{{ artwork.artist }}</p>
+    <p>{{ artwork.date }}</p>
+
+  </div>
+}
+
+</div>
+
+<!-- Pagination -->
+@if (api.totalPages() > 0) {
+  <div class="pagination">
+
+    <button
+      (click)="changePage(currentPage - 1)"
+      [disabled]="currentPage === 1 || api.loading()"
+    >
+      Previous
+    </button>
+
+    <span>
+      Page {{ currentPage }} of {{ api.totalPages() }}
+    </span>
+
+    <button
+      (click)="changePage(currentPage + 1)"
+      [disabled]="currentPage >= api.totalPages() || api.loading()"
+    >
+      Next
+    </button>
+
+  </div>
+}
