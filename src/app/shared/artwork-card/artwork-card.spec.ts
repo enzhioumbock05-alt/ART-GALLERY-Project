@@ -3,7 +3,6 @@ import { provideRouter } from '@angular/router';
 import { ArtworkCard } from './artwork-card';
 
 describe('ArtworkCard', () => {
-  let component: ArtworkCard;
   let fixture: ComponentFixture<ArtworkCard>;
 
   beforeEach(async () => {
@@ -11,9 +10,7 @@ describe('ArtworkCard', () => {
       imports: [ArtworkCard],
       providers: [provideRouter([])],
     }).compileComponents();
-
     fixture = TestBed.createComponent(ArtworkCard);
-    component = fixture.componentInstance;
     fixture.componentRef.setInput('artwork', {
       id: 16568,
       title: 'Water Lilies',
@@ -26,7 +23,16 @@ describe('ArtworkCard', () => {
     await fixture.whenStable();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('shows the title and links to the detail page', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('h2')?.textContent).toContain('Water Lilies');
+    expect(element.querySelector('a')?.getAttribute('href')).toBe('/artworks/16568');
+  });
+
+  it('emits toggle when the button is clicked', () => {
+    let clicked = false;
+    fixture.componentInstance.toggle.subscribe(() => (clicked = true));
+    (fixture.nativeElement as HTMLElement).querySelector('button')?.click();
+    expect(clicked).toBe(true);
   });
 });
